@@ -1,0 +1,7 @@
+# 本机测试产物与调试文件
+_test/
+.device/
+.debug
+*.zip
+*.log
+outputs/

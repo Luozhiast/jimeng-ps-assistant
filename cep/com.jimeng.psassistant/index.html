@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>即梦 PS 助手</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="title">即梦 PS 助手</div>
+    <div id="accountLine" class="muted">账号读取中…</div>
+    <div class="row">
+      <button id="btnRefreshAccount" class="small">刷新账号</button>
+      <button id="btnLogin" class="small">登录即梦</button>
+    </div>
+  </header>
+
+  <section id="loginBox" class="box hidden">
+    <div class="hint">在浏览器打开授权页并确认后，会自动继续。</div>
+    <div class="row">
+      <span id="loginCode" class="code"></span>
+      <button id="btnOpenAuth" class="small hidden">打开授权页面</button>
+    </div>
+    <div id="loginStatus" class="muted"></div>
+  </section>
+
+  <section>
+    <label>画布</label>
+    <div class="row">
+      <select id="canvasSelect"></select>
+      <button id="btnRefreshCanvas" class="small" title="刷新画布">刷新</button>
+      <button id="btnNewCanvas" class="small">新建</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="row space-between">
+      <label>PS 选区</label>
+      <button id="btnRefreshDoc" class="small">刷新</button>
+    </div>
+    <div id="docInfo" class="muted">读取中…</div>
+    <label class="check"><input type="checkbox" id="useSelection" checked> 使用选区作为参考图（图生图）</label>
+  </section>
+
+  <section>
+    <label>提示词</label>
+    <textarea id="prompt" rows="3" placeholder="描述你想生成的画面…（图生图时可留空）"></textarea>
+    <div class="grid2">
+      <div class="field"><label>模型</label><select id="modelSelect"></select></div>
+      <div class="field"><label>分辨率</label>
+        <select id="resolutionSelect">
+          <option value="1.5K">1.5K</option>
+          <option value="2K">2K</option>
+          <option value="3K">3K</option>
+        </select>
+      </div>
+      <div class="field"><label>比例</label>
+        <select id="ratioSelect">
+          <option value="smart">智能（按选区/文档）</option>
+          <option value="1:1">1:1</option>
+          <option value="4:3">4:3</option>
+          <option value="3:4">3:4</option>
+          <option value="16:9">16:9</option>
+          <option value="9:16">9:16</option>
+          <option value="3:2">3:2</option>
+          <option value="2:3">2:3</option>
+          <option value="21:9">21:9</option>
+        </select>
+      </div>
+      <div class="field"><label>数量</label>
+        <select id="countSelect">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>标题</label><input id="titleInput" type="text" placeholder="PS-即梦"></div>
+    <button id="btnGenerate" class="primary">生成（先报价，再确认）</button>
+    <div id="quoteBox" class="box hidden">
+      <div id="quoteText"></div>
+      <div class="row">
+        <button id="btnConfirmGen" class="primary">确认生成</button>
+        <button id="btnCancelGen">取消</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="previewBox" class="hidden">
+    <div class="row space-between">
+      <label>生成结果预览</label>
+      <span id="previewMeta" class="muted"></span>
+    </div>
+    <div class="preview-wrap"><img id="previewImg" class="preview-img" alt="生成结果预览"></div>
+    <div class="row" id="previewNav">
+      <button id="btnPrevImg" class="small">上一张</button>
+      <button id="btnNextImg" class="small">下一张</button>
+    </div>
+    <label class="check"><input type="checkbox" id="stripBadge" checked> 应用时本地去除左上角“AI生成”角标（可选）</label>
+    <div class="row">
+      <button id="btnPlacePreview" class="primary">置入 PS 新图层</button>
+      <button id="btnReroll">重新生成</button>
+      <button id="btnDiscard">放弃</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="row space-between">
+      <label>画布产物</label>
+      <button id="btnRefreshNodes" class="small">刷新</button>
+    </div>
+    <div id="nodeList" class="node-list"></div>
+  </section>
+
+  <section>
+    <label>日志</label>
+    <pre id="log" class="log"></pre>
+  </section>
+
+  <details id="settings">
+    <summary>设置</summary>
+    <div class="field"><label>CLI 路径</label><input id="cliPath" type="text"></div>
+    <div class="field"><label>输出目录</label><input id="outDir" type="text"></div>
+  </details>
+</div>
+<script src="js/cli.js"></script>
+<script src="js/panel.js"></script>
+</body>
+</html>
