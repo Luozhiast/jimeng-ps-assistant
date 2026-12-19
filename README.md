@@ -77,3 +77,7 @@ _test/                   # 本机自检脚本与输出（不纳入版本管理�
 - 面板卡在“账号读取中…”：多为面板 JS 未加载成功（检查 cli.js 是否导出 `window.JimengCli`、CEP 是否允许 mixed-context + nodejs）。
 - CLI 凭据错误（40013 credential_store_permission_denied）：在受限沙箱外运行，或直接用已登录用户账户运行 PS。
 - “下载失败: The request conflicts with the current state.”（CLI error code 7，diagnostics: The download destination already exists.）：`resource download --output <目录>` 的目标文件 `dreamina-<resourceId>.<ext>` 已存在导致。插件已在 `js/cli.js` 的 `downloadResource` 中先清理同名旧文件再下载，重复点击“置入 PS”也会重新下载覆盖，不再报错。
+
+## 许可证
+
+本项目采用 [GNU General Public License v3.0](LICENSE)（GPL-3.0）开源。你可以自由使用、修改和分发，但分发修改版时必须以相同许可证开源并保留版权与许可声明。
