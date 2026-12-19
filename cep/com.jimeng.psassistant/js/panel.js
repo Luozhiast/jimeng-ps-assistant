@@ -17,7 +17,7 @@
     busy: false, loggingIn: false, deviceCode: null, authUrl: null,
     account: null, doc: null, canvases: [], canvasId: null, models: [],
     prepared: null, lastBounds: null, titleBase: null,
-    preview: null
+    preview: null, nodeItems: [], nodeQuery: ''
   };
 
   function $(id) { return document.getElementById(id); }
@@ -97,10 +97,11 @@
     $('previewImg').src = 'file:///' + file.replace(/\\/g, '/').replace(/ /g, '%20');
     $('previewMeta').textContent = (pv.index + 1) + ' / ' + pv.files.length + ' · ' + baseName(file);
     $('previewNav').classList.toggle('hidden', pv.files.length < 2);
+    $('btnReroll').classList.toggle('hidden', pv.source === 'canvas');
     $('previewBox').classList.remove('hidden');
   }
-  function showPreview(files, titleBase) {
-    state.preview = { files: files.slice(), index: 0, titleBase: titleBase || '生成' };
+  function showPreview(files, titleBase, source) {
+    state.preview = { files: files.slice(), index: 0, titleBase: titleBase || '生成', source: source || 'generate' };
     updatePreview();
   }
   function hidePreview() {
@@ -474,17 +475,26 @@
     if (!pid) return;
     var r = await Cli.nodeLs(settings.cliPath, pid, 30);
     if (!r.ok) { log('读取画布产物失败: ' + r.error); return; }
-    var items = (Cli.dataOf(r).items || []).filter(function (it) { return it.type === 'image'; }).slice(0, 20);
+    state.nodeItems = (Cli.dataOf(r).items || []).filter(function (it) { return it.type === 'image'; }).slice(0, 20);
+    renderNodes();
+  }
+  function renderNodes() {
     var box = $('nodeList');
     box.innerHTML = '';
-    if (!items.length) { box.textContent = '（暂无）'; return; }
+    var q = state.nodeQuery.trim().toLowerCase();
+    var items = state.nodeItems.filter(function (it) {
+      return !q || String(it.title || '').toLowerCase().indexOf(q) >= 0;
+    });
+    if (!state.nodeItems.length) { box.textContent = '（暂无）'; return; }
+    if (!items.length) { box.textContent = '（没有匹配的产物）'; return; }
     items.forEach(function (it) {
       var row = document.createElement('div');
       row.className = 'node-item';
       var nm = document.createElement('div');
-      nm.className = 'name';
+      nm.className = 'name link';
       nm.textContent = it.title || '(未命名)';
-      nm.title = it.nodeId;
+      nm.title = '点击预览 · ' + it.nodeId;
+      nm.addEventListener('click', function () { previewCanvasNode(it); });
       var badge = document.createElement('span');
       badge.className = 'badge ' + (it.status === 'success' ? 'ok' : (it.status === 'failed' ? 'fail' : ''));
       badge.textContent = it.status || '';
@@ -498,6 +508,36 @@
       row.appendChild(btn);
       box.appendChild(row);
     });
+  }
+  async function previewCanvasNode(it) {
+    if (state.busy) return;
+    var pid = state.canvasId || $('canvasSelect').value;
+    if (!pid) return;
+    setBusy(true);
+    try {
+      var s = await Cli.nodeShow(settings.cliPath, pid, [it.nodeId]);
+      if (!s.ok) { log('读取节点失败: ' + s.error); return; }
+      var nodes = Cli.dataOf(s).nodes || [];
+      var node = nodes[0] && nodes[0].node;
+      var res = (node && node.resources) || [];
+      var okRes = res.filter(function (x) { return x && x.resourceId && (x.type === 'image' || x.image); });
+      if (!okRes.length) { log('该节点没有可预览的图片产物'); return; }
+      var files = [];
+      for (var i = 0; i < okRes.length; i++) {
+        log('下载预览 ' + okRes[i].resourceId + ' …');
+        var dl = await Cli.downloadResource(settings.cliPath, pid, okRes[i].resourceId, settings.outDir);
+        if (!dl.ok) { log('下载失败: ' + dl.error); continue; }
+        files.push(Cli.dataOf(dl).path);
+      }
+      if (!files.length) { log('没有可预览的产物'); return; }
+      var name = String((it && it.title) || (node && node.title) || '画布产物').slice(0, 30);
+      showPreview(files, '画布-' + name, 'canvas');
+      log('预览画布产物: ' + name + '（' + files.length + ' 张）');
+    } catch (e) {
+      log('预览失败: ' + (e && e.message ? e.message : e));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function placeCanvasNode(nodeId) {
@@ -555,6 +595,10 @@
       log('已取消生成（未扣费；节点已保存在画布中，可稍后在画布查看）');
     });
     $('btnRefreshNodes').addEventListener('click', async function () { await refreshNodes(); });
+    $('nodeSearch').addEventListener('input', function () {
+      state.nodeQuery = this.value;
+      renderNodes();
+    });
     $('btnPlacePreview').addEventListener('click', placePreview);
     $('btnReroll').addEventListener('click', rerollFromPreview);
     $('btnDiscard').addEventListener('click', function () {

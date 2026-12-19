@@ -53,6 +53,8 @@ button.danger { background: #7a3b3b; border-color: #8a4a4a; }
 .node-list { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
 .node-item { display: flex; gap: 6px; align-items: center; justify-content: space-between; background: #2b2b2b; border-radius: 3px; padding: 4px 6px; }
 .node-item .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.node-item .name.link { cursor: pointer; color: #9cc7ff; }
+.node-item .name.link:hover { color: #cfe4ff; text-decoration: underline; }
 .node-item .badge { font-size: 10px; padding: 1px 5px; border-radius: 6px; background: #565656; }
 .node-item .badge.ok { background: #2c5e2c; }
 .node-item .badge.fail { background: #6b2f2f; }
